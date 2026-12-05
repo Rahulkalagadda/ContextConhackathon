@@ -1,0 +1,94 @@
+{
+  "normal_login_baseline": {
+    "description": "Routine synthetic login sequence from registered device and known IP at usual UTC hours.",
+    "events": [
+      {
+        "event_id": "evt_norm_001",
+        "account_id": "acct_norm_1",
+        "event_type": "login_attempt",
+        "event_timestamp": "2026-12-01T14:00:00Z",
+        "channel": "web",
+        "device_id": "dev_norm_win_01",
+        "ip_address": "198.51.100.10",
+        "attributes": { "outcome": "success", "geo_country": "US", "location_reliable": true, "device_fingerprint": "fp_norm_1" }
+      },
+      {
+        "event_id": "evt_norm_002",
+        "account_id": "acct_norm_1",
+        "event_type": "login_attempt",
+        "event_timestamp": "2026-12-02T14:15:00Z",
+        "channel": "web",
+        "device_id": "dev_norm_win_01",
+        "ip_address": "198.51.100.10",
+        "attributes": { "outcome": "success", "geo_country": "US", "location_reliable": true, "device_fingerprint": "fp_norm_1" }
+      }
+    ]
+  },
+  "suspicious_ato_sequence": {
+    "description": "Synthetic ATO chain: 3 failed logins, success from new device & unfamiliar IP, plus multi-account device reuse.",
+    "history_events": [
+      {
+        "event_id": "evt_ato_base_1",
+        "account_id": "acct_ato_100",
+        "event_type": "login_attempt",
+        "event_timestamp": "2026-12-04T13:00:00Z",
+        "channel": "web",
+        "device_id": "dev_trusted_100",
+        "ip_address": "198.51.100.20",
+        "attributes": { "outcome": "success", "geo_country": "US", "location_reliable": true, "device_fingerprint": "fp_trusted_100" }
+      },
+      {
+        "event_id": "evt_ato_other_acct",
+        "account_id": "acct_ato_999",
+        "event_type": "login_attempt",
+        "event_timestamp": "2026-12-05T09:00:00Z",
+        "channel": "mobile_ios",
+        "device_id": "dev_shared_rogue_77",
+        "ip_address": "203.0.113.77",
+        "attributes": { "outcome": "failure", "device_fingerprint": "fp_rogue_77" }
+      }
+    ],
+    "events": [
+      {
+        "event_id": "evt_ato_fail_1",
+        "account_id": "acct_ato_100",
+        "event_type": "login_attempt",
+        "event_timestamp": "2026-12-05T10:00:00Z",
+        "channel": "web",
+        "device_id": "dev_shared_rogue_77",
+        "ip_address": "203.0.113.77",
+        "attributes": { "outcome": "failure", "geo_country": "US", "location_reliable": true, "device_fingerprint": "fp_rogue_77" }
+      },
+      {
+        "event_id": "evt_ato_fail_2",
+        "account_id": "acct_ato_100",
+        "event_type": "login_attempt",
+        "event_timestamp": "2026-12-05T10:02:00Z",
+        "channel": "web",
+        "device_id": "dev_shared_rogue_77",
+        "ip_address": "203.0.113.77",
+        "attributes": { "outcome": "failure", "geo_country": "US", "location_reliable": true, "device_fingerprint": "fp_rogue_77" }
+      },
+      {
+        "event_id": "evt_ato_fail_3",
+        "account_id": "acct_ato_100",
+        "event_type": "login_attempt",
+        "event_timestamp": "2026-12-05T10:04:00Z",
+        "channel": "web",
+        "device_id": "dev_shared_rogue_77",
+        "ip_address": "203.0.113.77",
+        "attributes": { "outcome": "failure", "geo_country": "US", "location_reliable": true, "device_fingerprint": "fp_rogue_77" }
+      },
+      {
+        "event_id": "evt_ato_success_4",
+        "account_id": "acct_ato_100",
+        "event_type": "login_attempt",
+        "event_timestamp": "2026-12-05T10:05:00Z",
+        "channel": "web",
+        "device_id": "dev_shared_rogue_77",
+        "ip_address": "203.0.113.77",
+        "attributes": { "outcome": "success", "geo_country": "DE", "location_reliable": true, "device_fingerprint": "fp_rogue_77" }
+      }
+    ]
+  }
+}
