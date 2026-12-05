@@ -9,7 +9,7 @@ develop and integrate independently.
 from __future__ import annotations
 
 import ipaddress
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from typing import Annotated, Any
 
@@ -29,12 +29,12 @@ def _validate_utc_datetime(value: datetime) -> datetime:
         raise ValueError("Timestamp must include an explicit UTC timezone ('Z' or '+00:00').")
     if value.utcoffset() != timedelta(0):
         raise ValueError("Timestamp must be in UTC (offset +00:00 / 'Z').")
-    return value.astimezone(timezone.utc)
+    return value.astimezone(UTC)
 
 
 def _serialize_utc_datetime(value: datetime) -> str:
     """Serialize UTC datetimes consistently with trailing 'Z'."""
-    utc_dt = value.astimezone(timezone.utc)
+    utc_dt = value.astimezone(UTC)
     if utc_dt.microsecond:
         return utc_dt.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
     return utc_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
