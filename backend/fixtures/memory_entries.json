@@ -1,0 +1,53 @@
+{
+  "SentinelX-Raw-Signals": [
+    {
+      "memory_id": "mem_raw_fixture_001",
+      "namespace": "SentinelX-Raw-Signals",
+      "account_id": "acct_fixture_101",
+      "source_signal_id": "sig_fixture_002",
+      "summary": "Fixture raw observation: unregistered iOS device enrolled from 203.0.113.17.",
+      "recorded_at": "2026-12-05T08:14:35Z",
+      "tags": ["device_change", "unregistered_device", "fixture"]
+    },
+    {
+      "memory_id": "mem_raw_fixture_002",
+      "namespace": "SentinelX-Raw-Signals",
+      "account_id": "acct_fixture_101",
+      "source_signal_id": "sig_fixture_003",
+      "summary": "Fixture raw observation: elevated transfer initiated 100s after device change.",
+      "recorded_at": "2026-12-05T08:16:15Z",
+      "tags": ["transaction_initiated", "new_payee", "fixture"]
+    },
+    {
+      "memory_id": "mem_raw_fixture_003",
+      "namespace": "SentinelX-Raw-Signals",
+      "account_id": "acct_fixture_202",
+      "source_signal_id": "sig_fixture_004",
+      "summary": "Fixture raw observation: support portal MFA bypass inquiry failed verification.",
+      "recorded_at": "2026-12-05T08:25:10Z",
+      "tags": ["support_ticket", "mfa_reset", "fixture"]
+    }
+  ],
+  "SentinelX-Confirmed-Patterns": [
+    {
+      "memory_id": "mem_pat_fixture_001",
+      "namespace": "SentinelX-Confirmed-Patterns",
+      "pattern_code": "PATTERN_FIXTURE_DEVICE_TO_TRANSFER",
+      "title": "New Device Enrollment Followed by Elevated Transfer",
+      "summary": "Placeholder confirmed-pattern fixture correlating unregistered device enrollment with short-window outbound transfer.",
+      "confidence_weight": 0.88,
+      "updated_at": "2026-12-05T08:17:00Z",
+      "supporting_signal_ids": ["sig_fixture_002", "sig_fixture_003"]
+    },
+    {
+      "memory_id": "mem_pat_fixture_002",
+      "namespace": "SentinelX-Confirmed-Patterns",
+      "pattern_code": "PATTERN_FIXTURE_SUPPORT_MFA_SOCIAL",
+      "title": "Unverified Support Channel MFA Bypass Request",
+      "summary": "Placeholder confirmed-pattern fixture capturing repeated support-channel verification failures.",
+      "confidence_weight": 0.72,
+      "updated_at": "2026-12-05T08:26:00Z",
+      "supporting_signal_ids": ["sig_fixture_004"]
+    }
+  ]
+}

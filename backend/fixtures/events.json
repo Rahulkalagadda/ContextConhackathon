@@ -1,0 +1,75 @@
+[
+  {
+    "event_id": "evt_fixture_001",
+    "account_id": "acct_fixture_101",
+    "event_type": "login_attempt",
+    "event_timestamp": "2026-12-05T08:12:00Z",
+    "channel": "web",
+    "device_id": "dev_fixture_win_01",
+    "ip_address": "198.51.100.42",
+    "attributes": {
+      "is_synthetic_fixture": true,
+      "outcome": "success",
+      "asn_label": "Fixture-ASN-01",
+      "geo_region_hint": "Region-A"
+    }
+  },
+  {
+    "event_id": "evt_fixture_002",
+    "account_id": "acct_fixture_101",
+    "event_type": "device_change",
+    "event_timestamp": "2026-12-05T08:14:30Z",
+    "channel": "mobile_ios",
+    "device_id": "dev_fixture_ios_99",
+    "ip_address": "203.0.113.17",
+    "attributes": {
+      "is_synthetic_fixture": true,
+      "device_trust_state": "unregistered",
+      "os_family": "iOS-Fixture"
+    }
+  },
+  {
+    "event_id": "evt_fixture_003",
+    "account_id": "acct_fixture_101",
+    "event_type": "transaction_initiated",
+    "event_timestamp": "2026-12-05T08:16:10Z",
+    "channel": "mobile_ios",
+    "device_id": "dev_fixture_ios_99",
+    "ip_address": "203.0.113.17",
+    "attributes": {
+      "is_synthetic_fixture": true,
+      "transfer_tier": "elevated_fixture",
+      "currency": "USD",
+      "amount_placeholder": 2450.0,
+      "recipient_scope": "new_payee_fixture"
+    }
+  },
+  {
+    "event_id": "evt_fixture_004",
+    "account_id": "acct_fixture_202",
+    "event_type": "support_ticket",
+    "event_timestamp": "2026-12-05T08:25:00Z",
+    "channel": "support_portal",
+    "device_id": null,
+    "ip_address": null,
+    "attributes": {
+      "is_synthetic_fixture": true,
+      "ticket_topic": "mfa_bypass_request_placeholder",
+      "verification_passed": false
+    }
+  },
+  {
+    "event_id": "evt_fixture_005",
+    "account_id": "acct_fixture_303",
+    "event_type": "mfa_challenge",
+    "event_timestamp": "2026-12-05T08:40:00Z",
+    "channel": "mobile_android",
+    "device_id": "dev_fixture_and_04",
+    "ip_address": "192.0.2.88",
+    "attributes": {
+      "is_synthetic_fixture": true,
+      "challenge_method": "totp",
+      "outcome": "passed"
+    }
+  }
+]

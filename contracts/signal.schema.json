@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sentinelx.dev/contracts/v1/signal.schema.json",
+  "title": "Signal",
+  "description": "Risk signal emitted by a SentinelX domain agent for an observed event.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "signal_id",
+    "agent_id",
+    "account_id",
+    "event_id",
+    "signal_type",
+    "severity",
+    "confidence",
+    "observed_at",
+    "evidence",
+    "related_entities",
+    "recommended_action"
+  ],
+  "properties": {
+    "signal_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique identifier of the signal."
+    },
+    "agent_id": {
+      "type": "string",
+      "enum": [
+        "login_agent",
+        "device_agent",
+        "transaction_agent",
+        "support_agent"
+      ],
+      "description": "Identifier of the domain agent producing this signal."
+    },
+    "account_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Pseudonymized account identifier associated with this signal."
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Reference to the triggering event_id."
+    },
+    "signal_type": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Domain-specific indicator code (e.g., impossible_travel_velocity)."
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["low", "medium", "high", "critical"],
+      "description": "Normalized severity level."
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Normalized agent confidence score in [0.0, 1.0]."
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+      "description": "Observation timestamp in ISO-8601 UTC format ending with Z."
+    },
+    "evidence": {
+      "type": "array",
+      "description": "Supporting structured evidence records backing the signal.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "value", "description"],
+        "properties": {
+          "key": { "type": "string", "minLength": 1 },
+          "value": { "type": ["string", "number", "boolean"] },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "related_entities": {
+      "type": "array",
+      "description": "Entities linked to this signal for correlation.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entity_type", "entity_id", "relationship"],
+        "properties": {
+          "entity_type": {
+            "type": "string",
+            "enum": ["account", "device", "ip_address", "session", "ticket"]
+          },
+          "entity_id": { "type": "string", "minLength": 1 },
+          "relationship": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "recommended_action": {
+      "type": "string",
+      "enum": [
+        "allow",
+        "monitor",
+        "step_up_mfa",
+        "temporary_lock",
+        "escalate_review"
+      ],
+      "description": "Agent-recommended action."
+    }
+  }
+}

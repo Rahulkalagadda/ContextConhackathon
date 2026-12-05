@@ -1,0 +1,41 @@
+[
+  {
+    "run_id": "bench_fixture_001",
+    "mode": "no_memory",
+    "status": "completed",
+    "metrics": {
+      "is_synthetic_fixture": true,
+      "scenarios_evaluated": 20,
+      "detection_rate": 0.65,
+      "false_positive_rate": 0.15,
+      "mean_latency_ms": 140
+    },
+    "progress": 100.0,
+    "report_url": "/fixtures/reports/bench_fixture_001.json"
+  },
+  {
+    "run_id": "bench_fixture_002",
+    "mode": "shared_memory",
+    "status": "completed",
+    "metrics": {
+      "is_synthetic_fixture": true,
+      "scenarios_evaluated": 20,
+      "detection_rate": 0.9,
+      "false_positive_rate": 0.05,
+      "mean_latency_ms": 165
+    },
+    "progress": 100.0,
+    "report_url": "/fixtures/reports/bench_fixture_002.json"
+  },
+  {
+    "run_id": "bench_fixture_003",
+    "mode": "shared_memory",
+    "status": "queued",
+    "metrics": {
+      "is_synthetic_fixture": true,
+      "scenarios_evaluated": 0
+    },
+    "progress": 0.0,
+    "report_url": null
+  }
+]

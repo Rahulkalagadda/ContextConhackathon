@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sentinelx.dev/contracts/v1/event.schema.json",
+  "title": "Event",
+  "description": "Normalized inbound account security telemetry event for SentinelX Phase 1 contracts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "account_id",
+    "event_type",
+    "event_timestamp",
+    "channel",
+    "attributes"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique identifier of the event."
+    },
+    "account_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Pseudonymized account identifier."
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "login_attempt",
+        "device_change",
+        "password_reset",
+        "transaction_initiated",
+        "support_ticket",
+        "mfa_challenge"
+      ],
+      "description": "Canonical event classification."
+    },
+    "event_timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+      "description": "Event occurrence timestamp in ISO-8601 UTC format ending with Z."
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "web",
+        "mobile_ios",
+        "mobile_android",
+        "api",
+        "support_portal"
+      ],
+      "description": "Channel through which the event originated."
+    },
+    "device_id": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "description": "Optional device fingerprint or registered device identifier."
+    },
+    "ip_address": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "description": "Optional IPv4 or IPv6 address associated with the event."
+    },
+    "attributes": {
+      "type": "object",
+      "description": "Channel- and event-specific structured metadata payload.",
+      "additionalProperties": true
+    }
+  }
+}

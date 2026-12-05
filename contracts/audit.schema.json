@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sentinelx.dev/contracts/v1/audit.schema.json",
+  "title": "Audit",
+  "description": "Decision audit trace capturing inputs, memory references, and scoring breakdown.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "trace_id",
+    "event_ids",
+    "signal_ids",
+    "memory_refs",
+    "score_components",
+    "rule_version",
+    "recommendation",
+    "created_at"
+  ],
+  "properties": {
+    "trace_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique identifier for the decision audit trace."
+    },
+    "event_ids": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Event identifiers evaluated in this decision."
+    },
+    "signal_ids": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Signal identifiers evaluated in this decision."
+    },
+    "memory_refs": {
+      "type": "array",
+      "description": "Shared memory namespace entries consulted during decisioning.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["namespace", "memory_id", "summary"],
+        "properties": {
+          "namespace": {
+            "type": "string",
+            "enum": [
+              "SentinelX-Raw-Signals",
+              "SentinelX-Confirmed-Patterns"
+            ]
+          },
+          "memory_id": { "type": "string", "minLength": 1 },
+          "summary": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "score_components": {
+      "type": "object",
+      "description": "Numeric score contributions keyed by component name.",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0.0
+      }
+    },
+    "rule_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Policy or scoring rule version string."
+    },
+    "recommendation": {
+      "type": "string",
+      "enum": [
+        "allow",
+        "monitor",
+        "step_up_mfa",
+        "temporary_lock",
+        "escalate_review"
+      ],
+      "description": "Final recommended decision."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+      "description": "Audit creation timestamp in ISO-8601 UTC format ending with Z."
+    }
+  }
+}

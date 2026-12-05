@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sentinelx.dev/contracts/v1/benchmark.schema.json",
+  "title": "Benchmark",
+  "description": "Evaluation run comparing SentinelX with and without shared agent memory.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "mode",
+    "status",
+    "metrics",
+    "progress"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique identifier for the benchmark run."
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["no_memory", "shared_memory"],
+      "description": "Evaluation mode indicating whether shared memory is enabled."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["queued", "running", "completed", "failed"],
+      "description": "Execution status of the benchmark run."
+    },
+    "metrics": {
+      "type": "object",
+      "description": "Structured benchmark metrics payload.",
+      "additionalProperties": {
+        "type": ["number", "integer", "string", "boolean", "null"]
+      }
+    },
+    "progress": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 100.0,
+      "description": "Completion percentage in [0.0, 100.0]."
+    },
+    "report_url": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "description": "Optional URL or path to the generated benchmark report."
+    }
+  }
+}

@@ -1,0 +1,127 @@
+[
+  {
+    "signal_id": "sig_fixture_001",
+    "agent_id": "login_agent",
+    "account_id": "acct_fixture_101",
+    "event_id": "evt_fixture_001",
+    "signal_type": "fixture_region_shift_login",
+    "severity": "medium",
+    "confidence": 0.74,
+    "observed_at": "2026-12-05T08:12:05Z",
+    "evidence": [
+      {
+        "key": "session_origin_delta",
+        "value": true,
+        "description": "Synthetic fixture indicator showing an atypical login region transition."
+      },
+      {
+        "key": "asn_label",
+        "value": "Fixture-ASN-01",
+        "description": "Fixture network ASN differs from account baseline."
+      }
+    ],
+    "related_entities": [
+      {
+        "entity_type": "account",
+        "entity_id": "acct_fixture_101",
+        "relationship": "target_account"
+      },
+      {
+        "entity_type": "ip_address",
+        "entity_id": "198.51.100.42",
+        "relationship": "source_ip"
+      }
+    ],
+    "recommended_action": "monitor"
+  },
+  {
+    "signal_id": "sig_fixture_002",
+    "agent_id": "device_agent",
+    "account_id": "acct_fixture_101",
+    "event_id": "evt_fixture_002",
+    "signal_type": "fixture_unregistered_device_enrollment",
+    "severity": "high",
+    "confidence": 0.86,
+    "observed_at": "2026-12-05T08:14:35Z",
+    "evidence": [
+      {
+        "key": "device_trust_state",
+        "value": "unregistered",
+        "description": "Synthetic fixture device fingerprint has no prior trusted history."
+      }
+    ],
+    "related_entities": [
+      {
+        "entity_type": "device",
+        "entity_id": "dev_fixture_ios_99",
+        "relationship": "newly_observed_device"
+      },
+      {
+        "entity_type": "ip_address",
+        "entity_id": "203.0.113.17",
+        "relationship": "enrollment_ip"
+      }
+    ],
+    "recommended_action": "step_up_mfa"
+  },
+  {
+    "signal_id": "sig_fixture_003",
+    "agent_id": "transaction_agent",
+    "account_id": "acct_fixture_101",
+    "event_id": "evt_fixture_003",
+    "signal_type": "fixture_post_enrollment_transfer",
+    "severity": "critical",
+    "confidence": 0.91,
+    "observed_at": "2026-12-05T08:16:15Z",
+    "evidence": [
+      {
+        "key": "minutes_since_device_change",
+        "value": 1.67,
+        "description": "Synthetic fixture transfer occurred shortly after device change event."
+      },
+      {
+        "key": "recipient_scope",
+        "value": "new_payee_fixture",
+        "description": "Placeholder recipient flagged for fixture correlation demonstration."
+      }
+    ],
+    "related_entities": [
+      {
+        "entity_type": "account",
+        "entity_id": "acct_fixture_101",
+        "relationship": "originating_account"
+      },
+      {
+        "entity_type": "device",
+        "entity_id": "dev_fixture_ios_99",
+        "relationship": "initiating_device"
+      }
+    ],
+    "recommended_action": "temporary_lock"
+  },
+  {
+    "signal_id": "sig_fixture_004",
+    "agent_id": "support_agent",
+    "account_id": "acct_fixture_202",
+    "event_id": "evt_fixture_004",
+    "signal_type": "fixture_mfa_reset_inquiry",
+    "severity": "medium",
+    "confidence": 0.68,
+    "observed_at": "2026-12-05T08:25:10Z",
+    "evidence": [
+      {
+        "key": "verification_passed",
+        "value": false,
+        "description": "Synthetic fixture ticket failed secondary caller verification check."
+      }
+    ],
+    "related_entities": [
+      {
+        "entity_type": "ticket",
+        "entity_id": "tkt_fixture_202",
+        "relationship": "support_interaction"
+      }
+    ],
+    "recommended_action": "escalate_review"
+  }
+]

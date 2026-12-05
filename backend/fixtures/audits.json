@@ -1,0 +1,45 @@
+[
+  {
+    "trace_id": "trace_fixture_001",
+    "event_ids": ["evt_fixture_001", "evt_fixture_002", "evt_fixture_003"],
+    "signal_ids": ["sig_fixture_001", "sig_fixture_002", "sig_fixture_003"],
+    "memory_refs": [
+      {
+        "namespace": "SentinelX-Raw-Signals",
+        "memory_id": "mem_raw_fixture_001",
+        "summary": "Fixture record of device enrollment prior to transfer activity."
+      },
+      {
+        "namespace": "SentinelX-Confirmed-Patterns",
+        "memory_id": "mem_pat_fixture_001",
+        "summary": "Placeholder pattern: rapid device-change followed by elevated transfer."
+      }
+    ],
+    "score_components": {
+      "login_velocity": 22.5,
+      "device_novelty": 29.0,
+      "transaction_anomaly": 33.0
+    },
+    "rule_version": "phase1-fixture-v1.0",
+    "recommendation": "temporary_lock",
+    "created_at": "2026-12-05T08:16:20Z"
+  },
+  {
+    "trace_id": "trace_fixture_002",
+    "event_ids": ["evt_fixture_004"],
+    "signal_ids": ["sig_fixture_004"],
+    "memory_refs": [
+      {
+        "namespace": "SentinelX-Confirmed-Patterns",
+        "memory_id": "mem_pat_fixture_002",
+        "summary": "Placeholder pattern: unverified MFA bypass request via support portal."
+      }
+    ],
+    "score_components": {
+      "support_channel_risk": 48.0
+    },
+    "rule_version": "phase1-fixture-v1.0",
+    "recommendation": "escalate_review",
+    "created_at": "2026-12-05T08:25:15Z"
+  }
+]

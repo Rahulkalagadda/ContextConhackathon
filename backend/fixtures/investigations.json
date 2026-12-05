@@ -1,0 +1,62 @@
+[
+  {
+    "investigation_id": "inv_fixture_001",
+    "account_id": "acct_fixture_101",
+    "risk_score": 84.5,
+    "risk_band": "high",
+    "status": "escalated",
+    "timeline": [
+      {
+        "timestamp": "2026-12-05T08:12:05Z",
+        "actor": "login_agent",
+        "event_summary": "Fixture signal logged for region shift login (sig_fixture_001).",
+        "ref_id": "sig_fixture_001"
+      },
+      {
+        "timestamp": "2026-12-05T08:14:35Z",
+        "actor": "device_agent",
+        "event_summary": "Fixture signal logged for unregistered device enrollment (sig_fixture_002).",
+        "ref_id": "sig_fixture_002"
+      },
+      {
+        "timestamp": "2026-12-05T08:16:15Z",
+        "actor": "transaction_agent",
+        "event_summary": "Fixture signal logged for transfer following device change (sig_fixture_003).",
+        "ref_id": "sig_fixture_003"
+      }
+    ],
+    "recommendation": "temporary_lock"
+  },
+  {
+    "investigation_id": "inv_fixture_002",
+    "account_id": "acct_fixture_202",
+    "risk_score": 48.0,
+    "risk_band": "medium",
+    "status": "open",
+    "timeline": [
+      {
+        "timestamp": "2026-12-05T08:25:10Z",
+        "actor": "support_agent",
+        "event_summary": "Fixture support ticket signal recorded for MFA reset review.",
+        "ref_id": "sig_fixture_004"
+      }
+    ],
+    "recommendation": "escalate_review"
+  },
+  {
+    "investigation_id": "inv_fixture_003",
+    "account_id": "acct_fixture_303",
+    "risk_score": 12.0,
+    "risk_band": "low",
+    "status": "resolved",
+    "timeline": [
+      {
+        "timestamp": "2026-12-05T08:40:05Z",
+        "actor": "system_fixture",
+        "event_summary": "Routine MFA challenge verified in synthetic baseline fixture.",
+        "ref_id": "evt_fixture_005"
+      }
+    ],
+    "recommendation": "allow"
+  }
+]
