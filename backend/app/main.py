@@ -9,10 +9,11 @@ from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 
 import uvicorn
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.routes import health_router, v1_router
 from app.core.config import Settings, get_settings
@@ -104,8 +105,10 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
         )
         return JSONResponse(status_code=status_code, content=payload.model_dump(mode="json"))
 
-    @application.exception_handler(HTTPException)
-    async def http_exception_handler(request: Request, exc: HTTPException) -> JSONResponse:
+    @application.exception_handler(StarletteHTTPException)
+    async def http_exception_handler(
+        request: Request, exc: StarletteHTTPException
+    ) -> JSONResponse:
         return _error_response(
             request=request,
             status_code=exc.status_code,
