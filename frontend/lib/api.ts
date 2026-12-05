@@ -8,6 +8,18 @@ import type {
   InvestigationRecord,
   SignalRecord,
 } from "@/types/contracts";
+import type {
+  AgentAnalyzeRequest,
+  AgentAnalyzeResponse,
+  AgentListResponse,
+  ConfirmedPatternListResponse,
+  CorrelationAnalyzeResponse,
+  CorrelationCandidate,
+  IntelligenceSummaryResponse,
+  RawSignalListResponse,
+  RiskAssessment,
+  VerificationDecisionResult,
+} from "@/types/intelligence";
 
 export interface MemoryRawSignalFixture {
   memory_id: string;
@@ -52,17 +64,23 @@ export class ApiClientError extends Error {
   }
 }
 
-async function fetchJson<T>(path: string, timeoutMs = 6000): Promise<T> {
+async function requestJson<T>(
+  path: string,
+  options: { method?: "GET" | "POST"; body?: unknown; timeoutMs?: number } = {}
+): Promise<T> {
+  const { method = "GET", body, timeoutMs = 8000 } = options;
   const url = `${APP_CONFIG.apiBaseUrl}${path}`;
   const controller = new AbortController();
   const timeoutHandle = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     const response = await fetch(url, {
-      method: "GET",
+      method,
       headers: {
         Accept: "application/json",
+        ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
       },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
       signal: controller.signal,
       cache: "no-store",
     });
@@ -100,33 +118,132 @@ async function fetchJson<T>(path: string, timeoutMs = 6000): Promise<T> {
 }
 
 export function fetchHealth(): Promise<HealthResponse> {
-  return fetchJson<HealthResponse>("/health");
+  return requestJson<HealthResponse>("/health");
 }
 
 export function fetchEvents(): Promise<ApiListResponse<EventRecord>> {
-  return fetchJson<ApiListResponse<EventRecord>>("/api/v1/events");
+  return requestJson<ApiListResponse<EventRecord>>("/api/v1/events");
 }
 
 export function fetchSignals(): Promise<ApiListResponse<SignalRecord>> {
-  return fetchJson<ApiListResponse<SignalRecord>>("/api/v1/signals");
+  return requestJson<ApiListResponse<SignalRecord>>("/api/v1/signals");
 }
 
 export function fetchInvestigations(): Promise<
   ApiListResponse<InvestigationRecord>
 > {
-  return fetchJson<ApiListResponse<InvestigationRecord>>(
+  return requestJson<ApiListResponse<InvestigationRecord>>(
     "/api/v1/investigations"
   );
 }
 
 export function fetchAudits(): Promise<ApiListResponse<AuditRecord>> {
-  return fetchJson<ApiListResponse<AuditRecord>>("/api/v1/audits");
+  return requestJson<ApiListResponse<AuditRecord>>("/api/v1/audits");
 }
 
 export function fetchBenchmarks(): Promise<ApiListResponse<BenchmarkRecord>> {
-  return fetchJson<ApiListResponse<BenchmarkRecord>>("/api/v1/benchmarks");
+  return requestJson<ApiListResponse<BenchmarkRecord>>("/api/v1/benchmarks");
 }
 
 export function fetchMemoryFixtures(): Promise<MemoryFixturesPayload> {
-  return fetchJson<MemoryFixturesPayload>("/api/v1/memory");
+  return requestJson<MemoryFixturesPayload>("/api/v1/memory");
+}
+
+export function fetchIntelligenceSummary(): Promise<IntelligenceSummaryResponse> {
+  return requestJson<IntelligenceSummaryResponse>(
+    "/api/v1/intelligence/summary"
+  );
+}
+
+export function fetchAgents(): Promise<AgentListResponse> {
+  return requestJson<AgentListResponse>("/api/v1/agents");
+}
+
+export function analyzeLoginEvents(
+  payload: AgentAnalyzeRequest
+): Promise<AgentAnalyzeResponse> {
+  return requestJson<AgentAnalyzeResponse>("/api/v1/agents/login/analyze", {
+    method: "POST",
+    body: payload,
+  });
+}
+
+export function analyzeDeviceEvents(
+  payload: AgentAnalyzeRequest
+): Promise<AgentAnalyzeResponse> {
+  return requestJson<AgentAnalyzeResponse>("/api/v1/agents/device/analyze", {
+    method: "POST",
+    body: payload,
+  });
+}
+
+export function analyzeCorrelation(payload: {
+  signals?: SignalRecord[];
+  signal_ids?: string[];
+  window_minutes?: number;
+  persist?: boolean;
+}): Promise<CorrelationAnalyzeResponse> {
+  return requestJson<CorrelationAnalyzeResponse>(
+    "/api/v1/correlation/analyze",
+    {
+      method: "POST",
+      body: payload,
+    }
+  );
+}
+
+export function verifyCandidate(payload: {
+  correlation_id?: string;
+  candidate?: CorrelationCandidate;
+  signals?: SignalRecord[];
+  persist?: boolean;
+}): Promise<VerificationDecisionResult> {
+  return requestJson<VerificationDecisionResult>(
+    "/api/v1/verification/verify",
+    {
+      method: "POST",
+      body: payload,
+    }
+  );
+}
+
+export function scoreRisk(payload: {
+  signals?: SignalRecord[];
+  signal_ids?: string[];
+  correlation_id?: string;
+  correlation?: CorrelationCandidate;
+  persist?: boolean;
+}): Promise<RiskAssessment> {
+  return requestJson<RiskAssessment>("/api/v1/risk/score", {
+    method: "POST",
+    body: payload,
+  });
+}
+
+export function fetchRawSignalsMemory(params?: {
+  q?: string;
+  severity?: string;
+  agent_id?: string;
+}): Promise<RawSignalListResponse> {
+  const sp = new URLSearchParams();
+  if (params?.q) sp.set("q", params.q);
+  if (params?.severity) sp.set("severity", params.severity);
+  if (params?.agent_id) sp.set("agent_id", params.agent_id);
+  const qs = sp.toString();
+  return requestJson<RawSignalListResponse>(
+    `/api/v1/memory/raw-signals${qs ? `?${qs}` : ""}`
+  );
+}
+
+export function fetchConfirmedPatternsMemory(params?: {
+  q?: string;
+  pattern_type?: string;
+}): Promise<ConfirmedPatternListResponse> {
+  const sp = new URLSearchParams();
+  if (params?.q) sp.set("q", params.q);
+  if (params?.pattern_type) sp.set("pattern_type", params.pattern_type);
+  const qs = sp.toString();
+  return requestJson<ConfirmedPatternListResponse>(
+    `/api/v1/memory/confirmed-patterns${qs ? `?${qs}` : ""}`
+  );
 }

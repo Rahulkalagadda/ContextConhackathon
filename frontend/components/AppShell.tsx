@@ -34,31 +34,31 @@ const NAV_ITEMS: NavItem[] = [
   {
     href: "/agents",
     label: "Agent Intelligence",
-    phaseTag: "Static",
+    phaseTag: "Phase 2",
     icon: <Bot className="h-4 w-4" />,
   },
   {
     href: "/memory",
     label: "Memory Explorer",
-    phaseTag: "Fixture",
+    phaseTag: "Phase 2",
     icon: <Database className="h-4 w-4" />,
   },
   {
     href: "/investigations",
     label: "Investigation Workspace",
-    phaseTag: "Placeholder",
+    phaseTag: "Dev 2",
     icon: <ShieldAlert className="h-4 w-4" />,
   },
   {
     href: "/audit",
     label: "Decision Audit",
-    phaseTag: "Placeholder",
+    phaseTag: "Dev 2",
     icon: <FileSearch className="h-4 w-4" />,
   },
   {
     href: "/benchmarks",
     label: "Benchmark Lab",
-    phaseTag: "Placeholder",
+    phaseTag: "Dev 2",
     icon: <FlaskConical className="h-4 w-4" />,
   },
 ];
@@ -157,7 +157,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               SentinelX
             </div>
             <div className="text-[11px] text-slate-400">
-              Phase 1 Foundation · Dev 1
+              Phase 2 Intelligence · Dev 1
             </div>
           </div>
         </div>
@@ -188,13 +188,22 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="mt-1.5 truncate font-mono text-[11px] text-slate-400">
               {APP_CONFIG.apiBaseUrl}
             </div>
-            <div className="mt-2 text-[11px] text-slate-500">
+            <div className="mt-2 text-[11px] text-slate-400">
               {health.status === "connected"
                 ? `DB: ${health.payload.database.driver} (${health.payload.database.status})`
                 : health.status === "disconnected"
                   ? "Start FastAPI backend on port 8001"
                   : "Probing /health..."}
             </div>
+            {health.status === "connected" && health.payload.memory_provider ? (
+              <div className="mt-1.5 flex items-center justify-between text-[11px]">
+                <span className="text-slate-500">Memory Provider</span>
+                <span className="font-mono text-cyan-300">
+                  {health.payload.memory_provider.provider} (
+                  {health.payload.memory_provider.status})
+                </span>
+              </div>
+            ) : null}
           </div>
         </div>
       </aside>
@@ -223,8 +232,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               </span>
             </div>
             <span className="hidden rounded-md border border-slate-800 bg-slate-900/90 px-2.5 py-1 text-xs text-slate-400 sm:inline-flex">
-              Environment: {APP_CONFIG.appEnv} · Local Fixture Mode (No Meko
-              Required)
+              Environment: {APP_CONFIG.appEnv} · Simulated Telemetry ·{" "}
+              {health.status === "connected" && health.payload.memory_provider
+                ? `Memory: ${health.payload.memory_provider.provider.toUpperCase()}`
+                : "Mock Memory Default"}
             </span>
           </div>
 
