@@ -275,3 +275,5 @@ See [`docs/developer2-integration.md`](docs/developer2-integration.md) for full 
 - Do not modify Phase 1 contract field names or enum values without coordinating a versioned contract bump.
 - Run your backend/agent services independently on a separate port and validate emitted `Event`, `Signal`, `Investigation`, `Audit`, and `Benchmark` payloads against `/contracts/*.schema.json`.
 - Developer 1's frontend and backend require zero runtime dependency on Developer 2's code or Meko credentials during Phase 1.
+#   C o n t e x t C o n h a c k a t h o n  
+ 
