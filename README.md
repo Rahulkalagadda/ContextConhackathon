@@ -1,277 +1,204 @@
-# SentinelX — Account-Takeover Prevention Platform (Phase 1: Dev 1 Foundation)
+# SentinelX — Account-Takeover Prevention Platform (Developer 1: Phase 1 & Phase 2)
 
 **SentinelX** is a multi-agent account-takeover (ATO) prevention platform built for the ContextCon hackathon.  
-This repository currently contains **Developer 1 — Phase 1: Foundation & Shared Contracts**, establishing a runnable FastAPI backend, Next.js Command Centre shell, frozen JSON/Pydantic/TypeScript contracts, local SQLite persistence, and synthetic fixture datasets so Developer 1 and Developer 2 can build independently in parallel.
+This branch (`feature/dev1-foundation`) implements Developer 1's complete **Phase 1 Foundation** and **Phase 2 Memory Intelligence & Fraud Detection** vertical while preserving clean boundaries for Developer 2.
 
 ---
 
-## 1. Project Overview
+## 1. Phase 2 Architecture Overview
 
-SentinelX is designed around four domain agents (**Login Agent**, **Device Agent**, **Transaction Agent**, **Support Agent**) that emit structured risk signals, correlate them into account investigations, record explainable decision audit traces, and benchmark detection performance (`no_memory` vs `shared_memory`).
-
-**Phase 1 Goal:** Establish clean, frozen contracts, runnable independent services, local persistence, and UI navigation without prematurely implementing domain-agent inference, scoring rules, correlation engines, benchmark runners, or Meko credentials.
-
----
-
-## 2. Architecture Overview
-
-- **Backend (Port `8001`):** FastAPI + Pydantic v2 + SQLAlchemy + SQLite (`sentinelx_dev1.db`).
-  - Loads configuration from environment variables (`.env` / `backend/.env`).
-  - Emits single-line structured JSON logs with `X-Request-ID` request correlation.
-  - Exposes `/health` and versioned `/api/v1/*` read endpoints backed by a generic `SQLiteContractRepository`.
-  - Runs completely offline from external services (no Meko credentials required).
-- **Frontend (Port `3001`):** Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS v4.
-  - Provides a responsive Command Centre shell with live `/health` status monitoring, loading/error/empty states, and offline fixture preview fallback.
-- **Shared Contracts (`/contracts/`):** Canonical Draft 2020-12 JSON Schemas matched 1:1 with Pydantic models (`backend/app/schemas/contracts.py`) and TypeScript interfaces (`frontend/types/contracts.ts`), enforced by automated parity tests.
-
----
-
-## 3. Repository Structure
+Developer 1's vertical provides an end-to-end deterministic fraud-detection and collective-memory pipeline:
 
 ```text
-ContextConhackathon/
-├── backend/
-│   ├── app/
-│   │   ├── api/
-│   │   │   └── routes/
-│   │   │       ├── health.py      # GET /health
-│   │   │       └── v1.py          # GET /api/v1/{events,signals,investigations,audits,benchmarks,memory}
-│   │   ├── core/
-│   │   │   ├── config.py          # Environment-backed Pydantic Settings
-│   │   │   ├── database.py        # SQLite engine, sessions, connectivity checks
-│   │   │   └── logging.py         # Structured JSON logging formatter
-│   │   ├── models/
-│   │   │   └── entities.py        # SQLAlchemy ORM models
-│   │   ├── repositories/
-│   │   │   └── contracts.py       # Protocol + SQLiteContractRepository abstraction
-│   │   ├── schemas/
-│   │   │   ├── contracts.py       # Frozen Pydantic v2 contract models
-│   │   │   └── responses.py       # Health, Error, and API list envelopes
-│   │   ├── services/
-│   │   │   └── seed.py            # Fixture validation & idempotent SQLite seeding
-│   │   ├── main.py                # FastAPI entrypoint, CORS, middleware, error handlers
-│   │   └── seed.py                # CLI seed script (`python -m app.seed`)
-│   ├── fixtures/
-│   │   ├── events.json
-│   │   ├── signals.json
-│   │   ├── investigations.json
-│   │   ├── audits.json
-│   │   ├── benchmarks.json
-│   │   └── memory_entries.json
-│   ├── tests/
-│   │   ├── conftest.py
-│   │   ├── test_api_and_persistence.py
-│   │   └── test_contracts.py
-│   ├── pyproject.toml
-│   └── requirements.txt
-├── frontend/
-│   ├── app/
-│   │   ├── page.tsx               # / — Command Centre
-│   │   ├── agents/page.tsx        # /agents — Agent Intelligence (Static cards)
-│   │   ├── memory/page.tsx        # /memory — Memory Explorer (Fixture categories)
-│   │   ├── investigations/page.tsx# /investigations — Investigation Workspace placeholder
-│   │   ├── audit/page.tsx         # /audit — Decision Audit placeholder
-│   │   ├── benchmarks/page.tsx    # /benchmarks — Benchmark Lab placeholder
-│   │   ├── globals.css
-│   │   └── layout.tsx
-│   ├── components/                # AppShell, PageHeader, PhaseNoticeBanner, StatCard, StatePanels, StatusBadge
-│   ├── lib/                       # api.ts, config.ts, fixtures.ts, format.ts, useApiResource.ts
-│   ├── types/contracts.ts         # Frozen TypeScript interfaces & enum unions
-│   └── package.json
-├── contracts/
-│   ├── event.schema.json
-│   ├── signal.schema.json
-│   ├── investigation.schema.json
-│   ├── audit.schema.json
-│   └── benchmark.schema.json
-├── docs/
-│   ├── contracts.md
-│   └── developer2-integration.md
-├── .env.example
-├── .gitignore
-└── README.md
+  Canonical Events
+        │
+        ├──► Login Agent ──┐
+        │                  ├──► Signal Contracts ──► SentinelX-Raw-Signals (Provisional)
+        └──► Device Agent ─┘            │
+                                        ▼
+                               Correlation Engine (account / device / IP / time window / pattern match)
+                                        │
+                                        ▼
+                               Verification Service (verified | provisional | rejected | insufficient_evidence)
+                                        │
+                        [verified only] ▼
+                     SentinelX-Confirmed-Patterns (Verified + Provenance)
+                                        │
+                                        ▼
+                        Deterministic Risk Scoring Engine (0-100, bands, reason codes, sentinelx-risk-v2.0)
+                                        │
+                                        ▼
+                        FastAPI `/api/v1/*` ──► Next.js Command Centre / Agents / Memory Explorer
 ```
 
+### Developer Ownership Boundaries
+- **Developer 1 (Implemented Here):** Collective memory adapter abstraction (`MockMemoryAdapter` & isolated `MekoMemoryAdapter`), `Login Agent`, `Device Agent`, `CorrelationEngine`, `VerificationService`, `RiskScoringEngine`, intelligence APIs, and Command Centre / Agent Intelligence / Memory Explorer UI.
+- **Developer 2 (Independent):** `Transaction Agent`, `Support Agent`, synthetic transaction/support scenarios, benchmark/evaluation engine, and interactive `/investigations` & `/audit` analyst workflows. Developer 1 never imports Developer 2 code or requires Developer 2's backend at runtime.
+
 ---
 
-## 4. Technology Stack
+## 2. Agent Responsibilities
 
-| Layer | Technologies |
+### Login Agent (`backend/app/agents/login_agent.py`)
+Deterministic evaluator for `login_attempt` telemetry with configurable thresholds (`LoginAgentConfig`):
+1. `multiple_failed_login_attempts` — `>= LOGIN_FAILED_THRESHOLD` (default `3`) failed logins within `LOGIN_FAILED_WINDOW_MINUTES` (default `15`).
+2. `login_success_after_failures` — successful login following `>= 3` failed attempts in the window.
+3. `login_unfamiliar_ip` — new IP relative to established account history (low-severity `monitor`; never treats a new IP alone as malicious).
+4. `login_unfamiliar_device` — new device relative to established account history (low-severity `monitor`).
+5. `login_geo_inconsistency` — country shift within `LOGIN_GEO_WINDOW_MINUTES` (default `120`) **only** when both events provide explicit reliable location (`location_reliable !== false`). Never invents geolocation.
+6. `login_unusual_hour` — login outside established historical UTC hours (requires `>= 4` baseline logins).
+
+### Device Agent (`backend/app/agents/device_agent.py`)
+Deterministic evaluator for device fingerprints and cross-account sharing (`DeviceAgentConfig`):
+1. `device_first_seen` — first-seen device for an account (low-severity `monitor`, explicitly non-malicious alone).
+2. `device_fingerprint_mismatch` — fingerprint drift on an existing `device_id`.
+3. `device_multi_account_reuse` — device observed across `>= DEVICE_MULTI_ACCOUNT_THRESHOLD` (default `2`) accounts.
+4. `device_suspicious_reuse` — device linked to prior `high`/`critical` signals.
+5. `rapid_device_switching` — `>= DEVICE_RAPID_CHANGE_THRESHOLD` (default `2`) `device_change` events or `>= 3` distinct devices within `DEVICE_RAPID_CHANGE_WINDOW_MINUTES` (default `30`).
+6. `device_confirmed_pattern_match` — device identifier present in `SentinelX-Confirmed-Patterns`.
+
+### Transaction & Support Agents (Developer 2 Placeholders)
+Displayed in `/agents` and `/api/v1/agents` as non-operational `placeholder_dev2` entries backed strictly by static fixtures.
+
+---
+
+## 3. Collective Memory Architecture & Datapacks
+
+Implemented in `backend/app/memory/`:
+- **Interface (`adapter.py`):** `MemoryAdapter` abstract base class defining `search_raw_signals`, `write_raw_signal`, `search_confirmed_patterns`, `write_confirmed_pattern`, and `health_check`.
+- **Mock Adapter (`mock_adapter.py`):** SQLite-backed (and in-memory testable) implementation active whenever `MEMORY_PROVIDER=mock` or when Meko credentials/SDK are absent (`MEMORY_FALLBACK_TO_MOCK=true`).
+- **Meko Adapter (`meko_adapter.py`):** Isolated behind `MemoryAdapter`. Checks for the `meko` SDK package, `MEKO_BASE_URL`, and `MEKO_API_KEY`. Never fabricates Meko HTTP endpoints or hardcodes secrets.
+
+### Raw Signals vs Confirmed Patterns
+| Aspect | `SentinelX-Raw-Signals` | `SentinelX-Confirmed-Patterns` |
+|---|---|---|
+| Status | `provisional` | `verified` |
+| Purpose | Stores provisional agent observations | Stores explicitly verified attack patterns |
+| Required Provenance | `signal_id`, `source_event_ids`, `evidence`, `related_entities` | `pattern_id`, `verification_method`, `provenance` (`rule_version`, `reason_codes`, `verified_by`, `verified_at`), `source_signal_ids`, `source_event_ids` |
+| Governance | Sensitive keys (`password`, `api_key`, `token`, etc.) rejected at schema level | Never auto-promoted from raw signals; only created by `VerificationService` or validated verified provenance |
+
+### Missing Requirements for Live Meko Integration
+To enable live `MEMORY_PROVIDER=meko` mode later:
+1. Install the official `meko` Python SDK package (not installed in this environment).
+2. Configure `MEKO_BASE_URL` and `MEKO_API_KEY` in `.env` (never committed to Git).
+3. Wire the verified Meko SDK search/write transport calls inside `backend/app/memory/meko_adapter.py` matching the two datapacks (`SentinelX-Raw-Signals` and `SentinelX-Confirmed-Patterns`).
+
+---
+
+## 4. Correlation, Verification & Risk Scoring Logic
+
+### Signal Correlation (`backend/app/services/correlation.py`)
+- Groups unique signals deterministically within `CORRELATION_WINDOW_MINUTES` (default `60`) across:
+  - `same_account`
+  - `same_device`
+  - `same_ip`
+  - `shared_related_entity`
+  - `confirmed_pattern_match`
+- Unrelated signals occurring close in time with no shared identifiers remain in `uncorrelated_signal_ids`.
+- Output candidates always start with `verification_status: "unverified"` and preserve all `source_signal_ids`, `source_event_ids`, and `correlation_reasons`.
+
+### Verification Service (`backend/app/services/verification.py`)
+Pure deterministic verification rules (`sentinelx-verify-v2.0`) returning one of four explicit outcomes:
+- **`verified`**: Satisfies multi-agent high/critical corroboration (`>= 2` agents, mean confidence `>= 0.70`), confirmed-pattern corroboration (`confidence >= 0.65`), or critical multi-factor attack chain (`confidence >= 0.72`). Creates a single idempotent `ConfirmedPatternMemoryRecord` with full provenance while leaving original `SentinelX-Raw-Signals` records `provisional`.
+- **`provisional`**: Correlated signals below verification threshold (no confirmed pattern created).
+- **`rejected`**: Low-confidence benign novelty only (e.g., standalone unfamiliar IP/device with `confidence < 0.50` -> `BENIGN_NOVELTY_ONLY`; no confirmed pattern created).
+- **`insufficient_evidence`**: Single uncorroborated signal or empty source signals (no confirmed pattern created).
+
+### Deterministic Risk Scoring (`backend/app/services/risk_scoring.py`)
+Versioned pure scoring formula (`RULE_VERSION = "sentinelx-risk-v2.0"`):
+- Deduplicates signals by `signal_id` and `(signal_type, event_id)` and keeps the max weighted contribution (`weight * confidence`) per reason code so duplicate signals never inflate risk.
+- **Configured Weights:**
+  - `login_success_after_failures` -> `SUCCESS_AFTER_FAILED_LOGINS` (`28.0`)
+  - `device_suspicious_reuse` -> `DEVICE_SUSPICIOUS_REUSE` (`28.0`)
+  - `device_fingerprint_mismatch` -> `DEVICE_FINGERPRINT_CHANGE` (`26.0`)
+  - `device_multi_account_reuse` -> `DEVICE_REUSE_ACROSS_ACCOUNTS` (`26.0`)
+  - `login_geo_inconsistency` -> `IMPOSSIBLE_TRAVEL` (`24.0`)
+  - `multiple_failed_login_attempts` -> `MULTIPLE_FAILED_LOGINS` (`22.0`)
+  - `rapid_device_switching` -> `RAPID_DEVICE_CHANGES` (`22.0`)
+  - `device_confirmed_pattern_match` / `confirmed_patterns` -> `MATCHED_CONFIRMED_PATTERN` (`30.0` / `22.0 * confidence`)
+  - `device_first_seen` / `login_unfamiliar_device` -> `UNFAMILIAR_DEVICE` (`10.0`)
+  - `login_unfamiliar_ip` -> `UNFAMILIAR_IP_LOGIN` (`8.0`)
+  - `login_unusual_hour` -> `UNUSUAL_LOGIN_HOUR` (`8.0`)
+  - `SHARED_SUSPICIOUS_IP` (`+10.0` when `same_ip` correlates `>= 2` signals)
+  - `MULTI_AGENT_CORROBORATION` (`+10.0` when `>= 2` agents emit non-trivial signals)
+- **Total Score:** Clamped to `[0.0, 100.0]`:
+  - `0 – 24.99`: `low` (`allow` / `monitor`)
+  - `25 – 49.99`: `medium` (`monitor` / `step_up_mfa`)
+  - `50 – 74.99`: `high` (`step_up_mfa`)
+  - `75 – 100`: `critical` (`escalate_review` / `temporary_lock`)
+
+---
+
+## 5. API Endpoints
+
+### Phase 1 Preserved Endpoints
+- `GET /health` — Backend, SQLite, Meko placeholder, and active `memory_provider` health
+- `GET /api/v1/events`, `/signals`, `/investigations`, `/audits`, `/benchmarks`, `/memory`
+
+### Phase 2 Intelligence & Memory Endpoints
+| Method & Path | Purpose |
 |---|---|
-| Backend | Python 3.12+, FastAPI, Pydantic v2, Pydantic Settings, SQLAlchemy 2, SQLite, Uvicorn |
-| Backend Quality | `pytest`, `httpx`, `jsonschema`, `ruff` |
-| Frontend | Next.js 16 (App Router), React 19, TypeScript 5, Tailwind CSS 4, `lucide-react` |
-| Frontend Quality | TypeScript (`tsc --noEmit`), ESLint (`eslint-config-next`) |
-| Contracts | JSON Schema Draft 2020-12 + Pydantic v2 + TypeScript strict interfaces |
+| `GET /api/v1/agents` | List all 4 agents (Login/Device operational, Transaction/Support Dev 2 placeholders) |
+| `GET /api/v1/agents/login` | Login Agent status, rules, and latest execution |
+| `GET /api/v1/agents/device` | Device Agent status, rules, and latest execution |
+| `POST /api/v1/agents/login/analyze` | Analyze events with Login Agent and optionally persist signals/raw memory |
+| `POST /api/v1/agents/device/analyze` | Analyze events with Device Agent and optionally persist signals/raw memory |
+| `POST /api/v1/correlation/analyze` | Correlate signals across dimensions and time window |
+| `POST /api/v1/verification/verify` | Verify correlated candidate and conditionally write to `SentinelX-Confirmed-Patterns` |
+| `POST /api/v1/risk/score` | Compute deterministic `0-100` score, risk band, and reason codes |
+| `GET /api/v1/memory/raw-signals` | Search `SentinelX-Raw-Signals` (`account_id`, `agent_id`, `severity`, `device_id`, `ip_address`, `q`) |
+| `POST /api/v1/memory/raw-signals` | Write provisional raw signal record (`422` on sensitive keys) |
+| `GET /api/v1/memory/confirmed-patterns` | Search `SentinelX-Confirmed-Patterns` (`account_id`, `device_id`, `ip_address`, `pattern_type`, `q`) |
+| `POST /api/v1/memory/confirmed-patterns` | Write verified confirmed pattern (requires provenance and `source_signal_ids`) |
+| `GET /api/v1/intelligence/summary` | Aggregate Command Centre snapshot |
 
 ---
 
-## 5. Backend Setup Instructions (Port `8001`)
+## 6. Environment Variables & Mock Mode
 
-From the repository root:
+See [`.env.example`](.env.example). By default:
+- `MEMORY_PROVIDER=mock` and `MEMORY_FALLBACK_TO_MOCK=true` allow full local startup with **zero Meko credentials**.
+- If `MEMORY_PROVIDER=meko` is set without credentials while `MEMORY_FALLBACK_TO_MOCK=true`, the backend automatically activates `MockMemoryAdapter` and reports `status: "fallback_mock"` in `/health`.
+- If `MEMORY_FALLBACK_TO_MOCK=false` without Meko credentials, memory endpoints cleanly return HTTP `503`.
 
+---
+
+## 7. Local Setup, Running & Testing
+
+### Backend (Port `8001`)
 ```powershell
 cd backend
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m app.seed
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8001 --reload
 ```
 
-Run the backend API server on port `8001`:
-
+Backend lint & unit/integration tests:
 ```powershell
-uvicorn app.main:app --host 127.0.0.1 --port 8001 --reload
+cd backend
+.\.venv\Scripts\ruff.exe check app tests
+.\.venv\Scripts\pytest.exe
 ```
 
-Or run via module entrypoint:
-
-```powershell
-python -m app.main
-```
-
-Swagger / OpenAPI documentation is available at:
-- Swagger UI: `http://127.0.0.1:8001/docs`
-- OpenAPI JSON: `http://127.0.0.1:8001/openapi.json`
-
-Run backend tests and lint checks:
-
-```powershell
-ruff check app tests
-pytest
-```
-
----
-
-## 6. Frontend Setup Instructions (Port `3001`)
-
-The frontend starts and renders independently even if the backend is offline.
-
+### Frontend (Port `3001`)
 ```powershell
 cd frontend
 npm install
 npm run dev
 ```
 
-This starts Next.js on `http://localhost:3001`.
-
-Production verification commands:
-
+Frontend verification:
 ```powershell
+cd frontend
 npm run typecheck
 npm run lint
 npm run build
-npm run start
 ```
 
 ---
 
-## 7. Environment Variables
-
-Copy values from `.env.example` into `.env` (repo root or `backend/.env`) and `frontend/.env.local` if customizing defaults. Never commit real credentials or tokens.
-
-| Variable | Default | Purpose |
-|---|---|---|
-| `APP_NAME` | `SentinelX` | Service display name |
-| `APP_ENV` | `development` | Environment label |
-| `APP_VERSION` | `0.1.0` | API version exposed in `/health` |
-| `API_V1_PREFIX` | `/api/v1` | Versioned API prefix |
-| `BACKEND_HOST` | `127.0.0.1` | Uvicorn bind address |
-| `BACKEND_PORT` | `8001` | Developer 1 backend port |
-| `DATABASE_URL` | `sqlite:///./sentinelx_dev1.db` | Local SQLite database connection |
-| `CORS_ORIGINS` | `http://localhost:3001,http://127.0.0.1:3001` | Allowed frontend CORS origins |
-| `LOG_LEVEL` | `INFO` | Structured JSON log level |
-| `AUTO_SEED_FIXTURES` | `true` | Auto-seed empty SQLite tables on startup |
-| `MEKO_ENABLED` | `false` | Phase 2 flag (not required in Phase 1) |
-| `MEKO_BASE_URL` | `""` | Phase 2 placeholder |
-| `MEKO_API_KEY` | `""` | Phase 2 placeholder (leave blank in git) |
-| `NEXT_PUBLIC_API_BASE_URL` | `http://127.0.0.1:8001` | Backend URL used by Next.js client |
-| `NEXT_PUBLIC_APP_ENV` | `development` | Environment badge in shell header |
-| `NEXT_PUBLIC_PHASE` | `phase1-foundation` | Active phase indicator |
-| `NEXT_PUBLIC_DEV2_API_BASE_URL` | `""` | Optional Developer 2 service endpoint for Phase 2 |
-
----
-
-## 8. Local Fixture and Seed Instructions
-
-All fixture files live in `backend/fixtures/` and use synthetic placeholder identifiers (`*_fixture_*`, RFC 5737 documentation IPs):
-
-- `events.json` (5 synthetic events)
-- `signals.json` (4 synthetic signals)
-- `investigations.json` (3 synthetic investigations)
-- `audits.json` (2 synthetic audit traces)
-- `benchmarks.json` (3 synthetic benchmark runs)
-- `memory_entries.json` (Phase 1 fixtures for `SentinelX-Raw-Signals` and `SentinelX-Confirmed-Patterns`)
-
-On startup, if `AUTO_SEED_FIXTURES=true` and database tables are empty, FastAPI validates and seeds all five contract tables automatically.  
-To explicitly seed or refresh fixtures into `sentinelx_dev1.db`:
-
-```powershell
-cd backend
-.\.venv\Scripts\python.exe -m app.seed
-```
-
----
-
-## 9. API Endpoint Documentation
-
-All list endpoints return a consistent envelope:
-
-```json
-{
-  "items": [...],
-  "total": 5,
-  "source": "sqlite_fixture_store",
-  "api_version": "v1"
-}
-```
-
-| Method & Path | Query Params | Purpose |
-|---|---|---|
-| `GET /health` | — | Backend responsiveness, SQLite connectivity, Meko Phase 1 status |
-| `GET /api/v1/events` | `account_id` (optional) | List fixture `Event` records |
-| `GET /api/v1/signals` | `account_id` (optional) | List fixture `Signal` records |
-| `GET /api/v1/investigations` | `account_id` (optional) | List fixture `Investigation` records |
-| `GET /api/v1/audits` | — | List fixture `Audit` decision traces |
-| `GET /api/v1/benchmarks` | — | List fixture `Benchmark` runs |
-| `GET /api/v1/memory` | — | List Phase 1 `SentinelX-Raw-Signals` and `SentinelX-Confirmed-Patterns` fixture entries |
-
----
-
-## 10. Contract Definitions
-
-All contracts strictly enforce **UTC ISO-8601 timestamps ending in `Z`**, explicit enum values, and forbid undocumented top-level keys. Full field tables and JSON Schema links are documented in [`docs/contracts.md`](docs/contracts.md).
-
-Summary of the 5 frozen contracts:
-1. **`Event`** (`contracts/event.schema.json`): `event_id`, `account_id`, `event_type`, `event_timestamp`, `channel`, `device_id?`, `ip_address?`, `attributes`.
-2. **`Signal`** (`contracts/signal.schema.json`): `signal_id`, `agent_id`, `account_id`, `event_id`, `signal_type`, `severity`, `confidence`, `observed_at`, `evidence[]`, `related_entities[]`, `recommended_action`.
-3. **`Investigation`** (`contracts/investigation.schema.json`): `investigation_id`, `account_id`, `risk_score`, `risk_band`, `status`, `timeline[]`, `recommendation`.
-4. **`Audit`** (`contracts/audit.schema.json`): `trace_id`, `event_ids[]`, `signal_ids[]`, `memory_refs[]`, `score_components{}`, `rule_version`, `recommendation`, `created_at`.
-5. **`Benchmark`** (`contracts/benchmark.schema.json`): `run_id`, `mode` (`no_memory` | `shared_memory`), `status`, `metrics{}`, `progress`, `report_url?`.
-
----
-
-## 11. Current Implementation Status
-
-### Implemented in Phase 1
-- Frozen contracts across JSON Schema, Pydantic v2, and TypeScript with automated parity tests
-- FastAPI backend on port `8001` with env configuration, structured JSON logging, global error envelopes, and CORS for port `3001`
-- SQLite persistence via SQLAlchemy + generic `SQLiteContractRepository` + idempotent `app.seed`
-- Required `/health` and `/api/v1/*` fixture read endpoints + Swagger/OpenAPI docs
-- Next.js Command Centre shell on port `3001` with responsive sidebar, backend status indicator, loading/error/empty states, offline snapshot fallback, and all 6 required pages (`/`, `/agents`, `/memory`, `/investigations`, `/audit`, `/benchmarks`)
-
-### Deliberately Deferred to Phase 2
-- Domain agent evaluation logic (`Login Agent`, `Device Agent`, `Transaction Agent`, `Support Agent`)
-- Meko shared-memory client integration (`SentinelX-Raw-Signals` writes & `SentinelX-Confirmed-Patterns` retrieval)
-- Cross-signal correlation engine and composite risk scoring engine
-- Interactive analyst triage actions on `/investigations` and audit replay on `/audit`
-- Automated `no_memory` vs `shared_memory` benchmark execution engine
-
----
-
-## 12. Instructions for Developer 2 (Independent Integration)
-
-See [`docs/developer2-integration.md`](docs/developer2-integration.md) for full integration guidelines. Key rules:
-- Treat `/contracts/*.schema.json`, `backend/app/schemas/contracts.py`, and `frontend/types/contracts.ts` as frozen Phase 1 interface boundaries.
-- Do not modify Phase 1 contract field names or enum values without coordinating a versioned contract bump.
-- Run your backend/agent services independently on a separate port and validate emitted `Event`, `Signal`, `Investigation`, `Audit`, and `Benchmark` payloads against `/contracts/*.schema.json`.
-- Developer 1's frontend and backend require zero runtime dependency on Developer 2's code or Meko credentials during Phase 1.
+## 8. Related Documentation
+- [`docs/contracts.md`](docs/contracts.md) — Shared Phase 1 & Phase 2 data contracts and enums
+- [`docs/developer2-integration.md`](docs/developer2-integration.md) — Developer 2 independent integration guide
+- [`backend/fixtures/agent_scenarios.json`](backend/fixtures/agent_scenarios.json) — Normal and suspicious synthetic login/device test scenarios

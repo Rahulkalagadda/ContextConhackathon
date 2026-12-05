@@ -91,3 +91,16 @@ All timestamps must be ISO-8601 UTC strings ending in `Z` (e.g. `2026-12-05T08:1
 | `metrics` | `Record<string, number \| string \| boolean \| null>` | Yes | Evaluation metrics payload |
 | `progress` | `number` | Yes | Percentage in `[0.0, 100.0]` |
 | `report_url` | `string \| null` | Optional | Report path or URL when generated |
+
+---
+
+## Phase 2 Developer 1 Intelligence Models
+
+Defined in [`backend/app/schemas/intelligence.py`](../backend/app/schemas/intelligence.py) and [`frontend/types/intelligence.ts`](../frontend/types/intelligence.ts):
+
+- `RawSignalMemoryRecord` (`SentinelX-Raw-Signals`, `status: "provisional"`, rejects sensitive keys like `password`/`api_key`/`token`)
+- `ConfirmedPatternMemoryRecord` (`SentinelX-Confirmed-Patterns`, `status: "verified"`, requires `provenance`, `verification_method`, `source_signal_ids`, `source_event_ids`)
+- `CorrelationCandidate` (`verification_status: "unverified"`, `correlation_dimensions`, `correlation_reasons`, `matched_pattern_ids`)
+- `VerificationDecisionResult` (`outcome: "verified" | "provisional" | "rejected" | "insufficient_evidence"`, `provenance`, optional `confirmed_pattern`)
+- `RiskAssessment` (`risk_score` `0..100`, `risk_band`, `reason_codes`, `score_components`, `recommendation`, `rule_version: "sentinelx-risk-v2.0"`)
+
