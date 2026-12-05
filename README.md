@@ -199,6 +199,7 @@ npm run build
 ---
 
 ## 8. Related Documentation
+- [`docs/logics.md`](docs/logics.md) — Detailed rules, thresholds, formulas, and worked pipeline walkthrough
 - [`docs/contracts.md`](docs/contracts.md) — Shared Phase 1 & Phase 2 data contracts and enums
 - [`docs/developer2-integration.md`](docs/developer2-integration.md) — Developer 2 independent integration guide
 - [`backend/fixtures/agent_scenarios.json`](backend/fixtures/agent_scenarios.json) — Normal and suspicious synthetic login/device test scenarios
