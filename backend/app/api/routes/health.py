@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
 from app.core.database import check_db_connection, get_db
+from app.memory import inspect_memory_provider_health
 from app.schemas.responses import DatabaseHealth, HealthResponse, MekoHealth
 
 router = APIRouter(tags=["health"])
@@ -54,5 +55,6 @@ def get_health(
             required=False,
             status=meko_status,
         ),
+        memory_provider=inspect_memory_provider_health(settings=settings, session=db),
         timestamp=datetime.now(UTC),
     )

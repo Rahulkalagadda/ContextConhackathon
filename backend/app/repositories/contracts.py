@@ -39,7 +39,7 @@ class ContractRepository[SchemaT: BaseModel](Protocol):
 
 
 @dataclass(frozen=True)
-class _RepoSpec[ModelT, SchemaT: BaseModel]:
+class RepoSpec[ModelT, SchemaT: BaseModel]:
     model_cls: type[ModelT]
     schema_cls: type[SchemaT]
     pk_attr: str
@@ -48,10 +48,13 @@ class _RepoSpec[ModelT, SchemaT: BaseModel]:
     to_model: Callable[[SchemaT, dict[str, Any]], ModelT]
 
 
+_RepoSpec = RepoSpec
+
+
 class SQLiteContractRepository[ModelT, SchemaT: BaseModel]:
     """SQLAlchemy-backed repository parameterized by entity specification."""
 
-    def __init__(self, session: Session, spec: _RepoSpec[ModelT, SchemaT]) -> None:
+    def __init__(self, session: Session, spec: RepoSpec[ModelT, SchemaT]) -> None:
         self._session = session
         self._spec = spec
 
