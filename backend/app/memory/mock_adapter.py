@@ -167,9 +167,9 @@ class MockMemoryAdapter(MemoryAdapter):
         existing = self._all_pattern_records()
         target_sig_key = tuple(sorted(record.source_signal_ids))
         for current in existing:
-            if current.pattern_id == record.pattern_id or (
-                current.pattern_type == record.pattern_type
-                and tuple(sorted(current.source_signal_ids)) == target_sig_key
+            if (
+                current.pattern_id == record.pattern_id
+                or tuple(sorted(current.source_signal_ids)) == target_sig_key
             ):
                 return current
 
