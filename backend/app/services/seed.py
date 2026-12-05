@@ -15,6 +15,7 @@ from app.core.logging import get_logger
 from app.repositories.contracts import RepositoryRegistry
 from app.repositories.intelligence import IntelligenceRepositoryRegistry
 from app.schemas.contracts import (
+    AgentId,
     AuditContract,
     BenchmarkContract,
     EventContract,
@@ -25,6 +26,9 @@ from app.schemas.intelligence import (
     ConfirmedPatternMemoryRecord,
     RawSignalMemoryRecord,
 )
+from app.services.correlation import CorrelationEngine
+from app.services.risk_scoring import RiskScoringEngine
+from app.services.verification import VerificationService
 
 logger = get_logger(__name__)
 
@@ -144,6 +148,58 @@ def seed_database(
         ),
         skipped_existing=False,
     )
+
+    # Seed baseline Phase 2 intelligence state only when empty (never overwriting user state)
+    if intel_registry.correlations.count() == 0 and signals:
+        dev1_signals = [
+            sig
+            for sig in signals
+            if str(sig.agent_id) in {str(AgentId.LOGIN_AGENT), str(AgentId.DEVICE_AGENT)}
+        ]
+        corr_result = CorrelationEngine().correlate(
+            dev1_signals,
+            confirmed_patterns=confirmed_patterns,
+            raw_signals=raw_memories,
+        )
+        if corr_result.candidates:
+            intel_registry.correlations.upsert_many(corr_result.candidates)
+            if intel_registry.verifications.count() == 0:
+                decisions = [
+                    VerificationService().verify(
+                        candidate=cand,
+                        signals=dev1_signals,
+                        historical_evidence=raw_memories,
+                        existing_patterns=confirmed_patterns,
+                    )
+                    for cand in corr_result.candidates
+                ]
+                intel_registry.verifications.upsert_many(decisions)
+            if intel_registry.risk_assessments.count() == 0:
+                assessments = [
+                    RiskScoringEngine().score(
+                        signals=[
+                            sig
+                            for sig in dev1_signals
+                            if sig.signal_id in set(cand.source_signal_ids)
+                        ],
+                        confirmed_patterns=confirmed_patterns,
+                        correlation=cand,
+                    )
+                    for cand in corr_result.candidates
+                ]
+                intel_registry.risk_assessments.upsert_many(assessments)
+
+    for agent_enum in (AgentId.LOGIN_AGENT, AgentId.DEVICE_AGENT):
+        if intel_registry.get_agent_execution(str(agent_enum)) is None:
+            agent_sigs = [sig for sig in signals if str(sig.agent_id) == str(agent_enum)]
+            if agent_sigs:
+                intel_registry.record_agent_execution(
+                    agent_id=str(agent_enum),
+                    events_analyzed=len(agent_sigs),
+                    generated_signals=agent_sigs,
+                    executed_at=agent_sigs[-1].observed_at,
+                )
+
     logger.info(
         "Seeded SentinelX local SQLite fixtures",
         extra={

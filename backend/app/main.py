@@ -15,10 +15,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.api.routes import health_router, v1_router
+from app.api.routes import health_router, intelligence_router, v1_router
 from app.core.config import Settings, get_settings
 from app.core.database import get_session_factory, init_db
 from app.core.logging import configure_logging, get_logger
+from app.memory import MekoConfigurationError
 from app.schemas.responses import ErrorResponse
 from app.services.seed import seed_database
 
@@ -127,6 +128,17 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
             detail=f"Request validation failed: {exc.errors()}",
         )
 
+    @application.exception_handler(MekoConfigurationError)
+    async def meko_config_exception_handler(
+        request: Request, exc: MekoConfigurationError
+    ) -> JSONResponse:
+        return _error_response(
+            request=request,
+            status_code=503,
+            error_code="memory_provider_unavailable",
+            detail=str(exc),
+        )
+
     @application.exception_handler(Exception)
     async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
         logger.exception(
@@ -142,6 +154,7 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
 
     application.include_router(health_router)
     application.include_router(v1_router, prefix=settings.api_v1_prefix)
+    application.include_router(intelligence_router, prefix=settings.api_v1_prefix)
 
     return application
 
