@@ -1,0 +1,34 @@
+[
+  {
+    "pattern_id": "pat_fixture_001",
+    "datapack": "SentinelX-Confirmed-Patterns",
+    "pattern_type": "credential_stuffing_to_new_device_ato",
+    "description": "Verified synthetic pattern: repeated login failures followed by success and unregistered device enrollment on shared IP 203.0.113.17.",
+    "related_identifiers": {
+      "account_ids": ["acct_fixture_101"],
+      "device_ids": ["dev_fixture_ios_99"],
+      "ip_addresses": ["203.0.113.17", "198.51.100.42"]
+    },
+    "source_signal_ids": ["sig_fixture_001", "sig_fixture_002"],
+    "source_event_ids": ["evt_fixture_001", "evt_fixture_002"],
+    "verification_result": "verified",
+    "verification_method": "deterministic_multi_agent_corroboration",
+    "provenance": {
+      "correlation_id": "corr_fixture_001",
+      "verified_by": "sentinelx_verification_service",
+      "rule_version": "sentinelx-verify-v2.0",
+      "reason_codes": [
+        "MULTI_AGENT_CORROBORATED",
+        "CROSS_CHANNEL_DEVICE_ANOMALY"
+      ],
+      "evidence_summary": [
+        "Login Agent flagged atypical session origin delta (confidence 0.74).",
+        "Device Agent flagged unregistered device enrollment dev_fixture_ios_99 (confidence 0.86)."
+      ],
+      "verified_at": "2026-12-05T08:15:00Z"
+    },
+    "confidence": 0.84,
+    "created_at": "2026-12-05T08:15:00Z",
+    "status": "verified"
+  }
+]

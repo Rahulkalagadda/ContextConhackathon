@@ -38,6 +38,15 @@ const VALUE_TONE_MAP: Record<string, BadgeTone> = {
   running: "info",
   queued: "warning",
   failed: "danger",
+  provisional: "warning",
+  verified: "success",
+  rejected: "danger",
+  insufficient_evidence: "neutral",
+  active: "success",
+  placeholder_dev2: "warning",
+  mock: "info",
+  fallback_mock: "warning",
+  meko: "accent",
 };
 
 interface StatusBadgeProps {

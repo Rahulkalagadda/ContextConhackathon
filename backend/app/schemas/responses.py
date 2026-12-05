@@ -14,6 +14,7 @@ from app.schemas.contracts import (
     SignalContract,
     UTCDatetime,
 )
+from app.schemas.intelligence import MemoryProviderHealth
 
 
 class DatabaseHealth(BaseModel):
@@ -34,6 +35,7 @@ class HealthResponse(BaseModel):
     environment: str
     database: DatabaseHealth
     meko_integration: MekoHealth
+    memory_provider: MemoryProviderHealth | None = None
     timestamp: UTCDatetime
 
 

@@ -153,6 +153,17 @@ export interface ApiListResponse<T> {
   api_version: string;
 }
 
+export interface MemoryProviderHealthSummary {
+  provider: "mock" | "meko";
+  requested_provider: "mock" | "meko";
+  fallback_active: boolean;
+  configured: boolean;
+  status: "ready" | "fallback_mock" | "not_configured" | "error";
+  datapacks: string[];
+  missing_requirements: string[];
+  detail: string;
+}
+
 export interface HealthResponse {
   status: "ok" | "degraded";
   service: string;
@@ -167,5 +178,6 @@ export interface HealthResponse {
     required: boolean;
     status: "disabled_phase1" | "configured";
   };
+  memory_provider?: MemoryProviderHealthSummary | null;
   timestamp: UTCTimestamp;
 }

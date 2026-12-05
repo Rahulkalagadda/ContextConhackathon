@@ -1,0 +1,71 @@
+[
+  {
+    "memory_id": "mem_raw_fixture_001",
+    "datapack": "SentinelX-Raw-Signals",
+    "signal_id": "sig_fixture_001",
+    "account_id": "acct_fixture_101",
+    "agent_id": "login_agent",
+    "signal_type": "fixture_region_shift_login",
+    "severity": "medium",
+    "confidence": 0.74,
+    "evidence": [
+      {
+        "key": "session_origin_delta",
+        "value": true,
+        "description": "Synthetic fixture indicator showing an atypical login region transition."
+      },
+      {
+        "key": "asn_label",
+        "value": "Fixture-ASN-01",
+        "description": "Fixture network ASN differs from account baseline."
+      }
+    ],
+    "related_entities": [
+      {
+        "entity_type": "account",
+        "entity_id": "acct_fixture_101",
+        "relationship": "target_account"
+      },
+      {
+        "entity_type": "ip_address",
+        "entity_id": "198.51.100.42",
+        "relationship": "source_ip"
+      }
+    ],
+    "observed_at": "2026-12-05T08:12:05Z",
+    "source_event_ids": ["evt_fixture_001"],
+    "status": "provisional"
+  },
+  {
+    "memory_id": "mem_raw_fixture_002",
+    "datapack": "SentinelX-Raw-Signals",
+    "signal_id": "sig_fixture_002",
+    "account_id": "acct_fixture_101",
+    "agent_id": "device_agent",
+    "signal_type": "fixture_unregistered_device_enrollment",
+    "severity": "high",
+    "confidence": 0.86,
+    "evidence": [
+      {
+        "key": "device_trust_state",
+        "value": "unregistered",
+        "description": "Synthetic fixture device fingerprint has no prior trusted history."
+      }
+    ],
+    "related_entities": [
+      {
+        "entity_type": "device",
+        "entity_id": "dev_fixture_ios_99",
+        "relationship": "newly_observed_device"
+      },
+      {
+        "entity_type": "ip_address",
+        "entity_id": "203.0.113.17",
+        "relationship": "enrollment_ip"
+      }
+    ],
+    "observed_at": "2026-12-05T08:14:35Z",
+    "source_event_ids": ["evt_fixture_002"],
+    "status": "provisional"
+  }
+]

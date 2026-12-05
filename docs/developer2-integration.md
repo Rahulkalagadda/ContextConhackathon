@@ -1,51 +1,28 @@
 # Developer 2 Independent Integration Guide
 
-This guide describes how Developer 2 can build and test Phase 2 domain agents, Meko shared memory, correlation, scoring, and benchmark services independently of Developer 1's runtime.
+This guide describes how Developer 2 can build and test Transaction Agent, Support Agent, Investigation Workspace, Decision Audit, and Benchmark Lab independently of Developer 1's runtime.
 
 ## 1. Contract Stability Guarantees
 
-- **Contract Source of Truth:** `/contracts/*.schema.json`
-- **Python Models:** `backend/app/schemas/contracts.py` (contains zero business logic and zero service imports).
-- **TypeScript Types:** `frontend/types/contracts.ts`
-- All five contract models set `extra="forbid"` (`additionalProperties: false`). Do not add undocumented top-level keys to payloads returned to the Phase 1 API or frontend.
+- **Frozen Phase 1 Contracts:** `/contracts/*.schema.json`, `backend/app/schemas/contracts.py`, and `frontend/types/contracts.ts`.
+- **Phase 2 Developer 1 Intelligence Schemas:** `backend/app/schemas/intelligence.py` and `frontend/types/intelligence.ts` extend the foundation without altering any frozen Phase 1 contract fields.
+- All five frozen Phase 1 models enforce `extra="forbid"` (`additionalProperties: false`).
 
 ## 2. Independent Local Development
 
-- Developer 1's backend runs on port `8001`; Developer 1's frontend runs on port `3001`.
-- Developer 2 should develop new modules on separate ports (for example `8002`) or separate services/packages without importing or mutating Developer 1's fixture repository logic until Phase 2 integration.
-- Validate any synthetic events, agent signals, investigations, audit traces, or benchmark results produced by Developer 2 against `/contracts/*.schema.json` using `jsonschema` or the frozen Pydantic models in `app.schemas.contracts`.
+- Developer 1 backend runs on port `8001`; Developer 1 frontend runs on port `3001`.
+- Developer 2 runs independent services on separate ports (e.g. `8002`) without importing Developer 1's internal agent/scoring services at runtime.
+- Developer 1 exposes `Transaction Agent` and `Support Agent` only as static `placeholder_dev2` cards in `/agents` and `/api/v1/agents`, leaving `/investigations`, `/audit`, and `/benchmarks` as placeholders for Developer 2 integration.
 
-## 3. API Integration Contract (`/api/v1`)
+## 3. Consuming Developer 1 Collective Memory & Scoring APIs
 
-The frontend expects `GET` list endpoints to return:
+When integrating in Phase 2/3, Developer 2 can optionally consume Developer 1 endpoints over HTTP:
+- Search confirmed patterns: `GET /api/v1/memory/confirmed-patterns`
+- Search provisional raw signals: `GET /api/v1/memory/raw-signals`
+- Write provisional raw signal observations: `POST /api/v1/memory/raw-signals`
+- Evaluate correlation / verification / deterministic risk: `POST /api/v1/correlation/analyze`, `POST /api/v1/verification/verify`, `POST /api/v1/risk/score`
 
-```json
-{
-  "items": [],
-  "total": 0,
-  "source": "string",
-  "api_version": "v1"
-}
-```
+## 4. Shared Memory Datapacks
 
-And `GET /health` to return:
-
-```json
-{
-  "status": "ok",
-  "service": "SentinelX Backend",
-  "version": "0.1.0",
-  "environment": "development",
-  "database": { "status": "connected", "driver": "sqlite" },
-  "meko_integration": { "enabled": false, "required": false, "status": "disabled_phase1" },
-  "timestamp": "2026-12-05T08:15:00Z"
-}
-```
-
-## 4. Shared Memory Namespaces
-
-When Meko integration is introduced in Phase 2, keep memory categories aligned with the two frozen `MemoryNamespace` values:
-- `SentinelX-Raw-Signals`
-- `SentinelX-Confirmed-Patterns`
-
-Refer to `backend/fixtures/memory_entries.json` for representative entry metadata used by the Phase 1 Memory Explorer UI.
+- `SentinelX-Raw-Signals` (`status: "provisional"`): provisional observations from domain agents. Never treat entries here as confirmed attack patterns.
+- `SentinelX-Confirmed-Patterns` (`status: "verified"`): verified patterns only, always carrying `source_signal_ids`, `source_event_ids`, `verification_method`, and `provenance`.
