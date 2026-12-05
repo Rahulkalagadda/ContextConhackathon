@@ -280,7 +280,8 @@ class VerificationService:
 
         identifiers = _collect_identifiers(candidate, candidate_signals)
         evidence_summary = [
-            f"{sig.agent_id}:{sig.signal_type} ({sig.severity}, conf={sig.confidence:.2f})"
+            f"[{sig.signal_id}] {sig.agent_id}:{sig.signal_type} "
+            f"({sig.severity}, conf={sig.confidence:.2f})"
             for sig in candidate_signals
         ]
         new_pattern = ConfirmedPatternMemoryRecord(

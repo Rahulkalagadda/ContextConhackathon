@@ -505,14 +505,16 @@ export default function MemoryExplorerPage() {
                     Verification Reason Codes
                   </h3>
                   <div className="mt-2 flex flex-wrap gap-1.5">
-                    {selectedPattern.provenance.reason_codes.map((code) => (
-                      <span
-                        key={code}
-                        className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] text-emerald-200"
-                      >
-                        {code}
-                      </span>
-                    ))}
+                    {selectedPattern.provenance.reason_codes.map(
+                      (code, index) => (
+                        <span
+                          key={`${selectedPattern.pattern_id}-rc-${code}-${index}`}
+                          className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] text-emerald-200"
+                        >
+                          {code}
+                        </span>
+                      )
+                    )}
                   </div>
                 </div>
 
@@ -549,8 +551,10 @@ export default function MemoryExplorerPage() {
                     </h3>
                     <ul className="mt-2 space-y-1.5 rounded-lg border border-slate-800 bg-slate-950/60 p-3 text-slate-300">
                       {selectedPattern.provenance.evidence_summary.map(
-                        (line) => (
-                          <li key={line}>• {line}</li>
+                        (line, index) => (
+                          <li key={`${selectedPattern.pattern_id}-ev-${index}`}>
+                            • {line}
+                          </li>
                         )
                       )}
                     </ul>

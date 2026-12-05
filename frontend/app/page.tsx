@@ -484,8 +484,10 @@ export default function CommandCentrePage() {
                       </div>
 
                       <ul className="mt-2.5 space-y-1 text-xs text-slate-300">
-                        {cand.correlation_reasons.map((reason) => (
-                          <li key={reason}>• {reason}</li>
+                        {cand.correlation_reasons.map((reason, index) => (
+                          <li key={`${cand.correlation_id}-reason-${index}`}>
+                            • {reason}
+                          </li>
                         ))}
                       </ul>
 
