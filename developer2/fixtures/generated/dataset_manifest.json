@@ -1,0 +1,47 @@
+{
+  "account_count": 20,
+  "aggregate_counts": {
+    "attack_scenarios": 15,
+    "legitimate_scenarios": 15
+  },
+  "artifact_sha256": {
+    "events.jsonl": "0f85c94c816d474119e1d669d2bbc1e8e1340964defe8e889db4b6a036529d1a",
+    "ground_truth/ground_truth.json": "60607be2748d57fbc39a5a51397d047bdde059ccac8a332efb490534b64788af",
+    "scenario_summary.json": "6921f80880004ab2cc6609fbcda229265767291006d5edc896ce795c4d51dfbb"
+  },
+  "configuration": {
+    "events_per_account_max": 8,
+    "events_per_account_min": 3,
+    "include_noise_events": true,
+    "legitimate_ratio": 0.5,
+    "noise_events_per_account": 1,
+    "num_accounts": 20,
+    "num_scenarios": 30,
+    "scenario_weights": null,
+    "seed": 42,
+    "start_timestamp": "2026-12-01T08:00:00Z"
+  },
+  "dataset_id": "ds_trailguard_s42_3cc4fcc5e2fe",
+  "event_count": 136,
+  "event_type_distribution": {
+    "device_change": 6,
+    "login_attempt": 62,
+    "mfa_challenge": 14,
+    "password_reset": 6,
+    "support_ticket": 12,
+    "transaction_initiated": 36
+  },
+  "generator_version": "dev2-synth-v1.0",
+  "scenario_count": 30,
+  "scenario_distribution": {
+    "benign_cross_account_control": 2,
+    "benign_looking_multistage": 1,
+    "credential_probing_ato": 2,
+    "distributed_campaign_ato": 6,
+    "legitimate_baseline": 13,
+    "mfa_fatigue_ato": 2,
+    "support_social_engineering": 2,
+    "transaction_velocity_attack": 2
+  },
+  "seed": 42
+}

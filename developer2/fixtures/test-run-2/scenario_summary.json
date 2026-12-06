@@ -1,0 +1,40 @@
+{
+  "dataset_id": "ds_trailguard_s42_3cc4fcc5e2fe",
+  "generator_version": "dev2-synth-v1.0",
+  "scenario_count": 30,
+  "scenario_types": {
+    "benign_cross_account_control": {
+      "count": 2,
+      "description": "Benign cross-account control sharing harmless corporate NAT IP and ASN."
+    },
+    "benign_looking_multistage": {
+      "count": 1,
+      "description": "Low-and-slow multi-stage sequence whose individual events appear mild."
+    },
+    "credential_probing_ato": {
+      "count": 2,
+      "description": "Credential probing followed by new device takeover and high-value payout."
+    },
+    "distributed_campaign_ato": {
+      "count": 6,
+      "description": "Distributed campaign (camp_synth_42_014): Attack A seed followed chronologically by Attack B with shared behavioral indicators."
+    },
+    "legitimate_baseline": {
+      "count": 13,
+      "description": "Regular spaced small transactions to known beneficiaries."
+    },
+    "mfa_fatigue_ato": {
+      "count": 2,
+      "description": "MFA push-bombing fatigue followed by unauthorized access and transfer."
+    },
+    "support_social_engineering": {
+      "count": 2,
+      "description": "Support-assisted social engineering leading to reset and payout."
+    },
+    "transaction_velocity_attack": {
+      "count": 2,
+      "description": "Small test probing transactions followed by rapid burst and large payout."
+    }
+  },
+  "seed": 42
+}

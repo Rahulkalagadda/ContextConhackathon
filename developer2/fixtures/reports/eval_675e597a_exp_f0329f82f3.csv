@@ -1,0 +1,15 @@
+metric_name,no_memory_value,shared_memory_value,absolute_difference,relative_percent_difference,status
+precision,1.0,1.0,0.0,0.0,unchanged
+recall,0.822222,0.888889,0.066667,8.1082,improved
+false_positive_rate,0.0,0.0,0.0,,unchanged
+attack_detection_rate,0.933333,0.933333,0.0,0.0,unchanged
+pre_takeover_detection_rate,0.923077,0.923077,0.0,0.0,unchanged
+early_detection_steps_mean,2.3333,2.3333,0.0,0.0,unchanged
+detection_latency_seconds_mean,360.0,360.0,0.0,0.0,unchanged
+retrieval_success_rate,,0.5,,,not_comparable
+retrievals_with_usable_context,0,30,30.0,,improved
+true_positives,37,40,3.0,8.1081,improved
+false_positives,0,0,0.0,,unchanged
+false_negatives,8,5,-3.0,-37.5,improved
+true_negatives,23,23,0.0,0.0,unchanged
+actionable_signal_count,75,87,12.0,16.0,not_comparable

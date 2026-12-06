@@ -1,0 +1,291 @@
+{
+  "comparison_results": [
+    {
+      "absolute_difference": 0.0,
+      "higher_is_better": true,
+      "metric_name": "precision",
+      "no_memory_value": 1.0,
+      "relative_percent_difference": 0.0,
+      "shared_memory_value": 1.0,
+      "status": "unchanged"
+    },
+    {
+      "absolute_difference": 0.066667,
+      "higher_is_better": true,
+      "metric_name": "recall",
+      "no_memory_value": 0.822222,
+      "relative_percent_difference": 8.1082,
+      "shared_memory_value": 0.888889,
+      "status": "improved"
+    },
+    {
+      "absolute_difference": 0.0,
+      "higher_is_better": false,
+      "metric_name": "false_positive_rate",
+      "no_memory_value": 0.0,
+      "relative_percent_difference": null,
+      "shared_memory_value": 0.0,
+      "status": "unchanged"
+    },
+    {
+      "absolute_difference": 0.0,
+      "higher_is_better": true,
+      "metric_name": "attack_detection_rate",
+      "no_memory_value": 0.933333,
+      "relative_percent_difference": 0.0,
+      "shared_memory_value": 0.933333,
+      "status": "unchanged"
+    },
+    {
+      "absolute_difference": 0.0,
+      "higher_is_better": true,
+      "metric_name": "pre_takeover_detection_rate",
+      "no_memory_value": 0.923077,
+      "relative_percent_difference": 0.0,
+      "shared_memory_value": 0.923077,
+      "status": "unchanged"
+    },
+    {
+      "absolute_difference": 0.0,
+      "higher_is_better": true,
+      "metric_name": "early_detection_steps_mean",
+      "no_memory_value": 2.3333,
+      "relative_percent_difference": 0.0,
+      "shared_memory_value": 2.3333,
+      "status": "unchanged"
+    },
+    {
+      "absolute_difference": 0.0,
+      "higher_is_better": false,
+      "metric_name": "detection_latency_seconds_mean",
+      "no_memory_value": 360.0,
+      "relative_percent_difference": 0.0,
+      "shared_memory_value": 360.0,
+      "status": "unchanged"
+    },
+    {
+      "absolute_difference": null,
+      "higher_is_better": true,
+      "metric_name": "retrieval_success_rate",
+      "no_memory_value": null,
+      "relative_percent_difference": null,
+      "shared_memory_value": 0.5,
+      "status": "not_comparable"
+    },
+    {
+      "absolute_difference": 30.0,
+      "higher_is_better": true,
+      "metric_name": "retrievals_with_usable_context",
+      "no_memory_value": 0,
+      "relative_percent_difference": null,
+      "shared_memory_value": 30,
+      "status": "improved"
+    },
+    {
+      "absolute_difference": 3.0,
+      "higher_is_better": true,
+      "metric_name": "true_positives",
+      "no_memory_value": 37,
+      "relative_percent_difference": 8.1081,
+      "shared_memory_value": 40,
+      "status": "improved"
+    },
+    {
+      "absolute_difference": 0.0,
+      "higher_is_better": false,
+      "metric_name": "false_positives",
+      "no_memory_value": 0,
+      "relative_percent_difference": null,
+      "shared_memory_value": 0,
+      "status": "unchanged"
+    },
+    {
+      "absolute_difference": -3.0,
+      "higher_is_better": false,
+      "metric_name": "false_negatives",
+      "no_memory_value": 8,
+      "relative_percent_difference": -37.5,
+      "shared_memory_value": 5,
+      "status": "improved"
+    },
+    {
+      "absolute_difference": 0.0,
+      "higher_is_better": true,
+      "metric_name": "true_negatives",
+      "no_memory_value": 23,
+      "relative_percent_difference": 0.0,
+      "shared_memory_value": 23,
+      "status": "unchanged"
+    },
+    {
+      "absolute_difference": 12.0,
+      "higher_is_better": null,
+      "metric_name": "actionable_signal_count",
+      "no_memory_value": 75,
+      "relative_percent_difference": 16.0,
+      "shared_memory_value": 87,
+      "status": "not_comparable"
+    }
+  ],
+  "coverage_status": "partial_coverage",
+  "dataset_id": "generated",
+  "dataset_sha256": "0f85c94c816d474119e1d669d2bbc1e8e1340964defe8e889db4b6a036529d1a",
+  "evaluation_methodology": {
+    "allow_action_excluded": true,
+    "deduplicated_per_event_prediction": true,
+    "event_level_unit": "executed_event_binary_classification",
+    "min_alert_severity": "medium",
+    "scenario_level_unit": "scenario_binary_detection_and_takeover_timing",
+    "takeover_point_rule": "final_chronological_malicious_event_min_2_steps",
+    "unsupported_events_excluded_from_tn_fn": true
+  },
+  "evaluation_version": "dev2-eval-v1.0",
+  "experiment_id": "exp_56e533d448",
+  "generated_at": "2026-12-06T07:28:04.713092Z",
+  "ground_truth_integrity_status": "verified",
+  "known_limitations": [
+    "Partial agent coverage: only transaction_agent and support_agent executed (unavailable: device_agent, login_agent).",
+    "Cross-account memory boundary: InMemoryExperimentAdapter retrieves grounded cross-account matches and logs them in retrieval audit metadata, but existing TransactionAgent filters prior_suspicious_signals by matching account_id and SupportAgent does not consume prior_suspicious_signals.",
+    "Processing latency is unavailable from event-timestamp traces; reported latency reflects event-time delta from attack_start_timestamp to first detection.",
+    "Evaluation uses synthetic dataset scenarios and does not claim production banking-grade fraud accuracy."
+  ],
+  "no_memory_evaluation": {
+    "actionable_signal_count": 75,
+    "classification": {
+      "confusion_matrix": {
+        "evaluated_targets": 68,
+        "excluded_targets": 68,
+        "exclusion_reasons": {
+          "unsupported_agent_missing": 68
+        },
+        "fn": 8,
+        "fp": 0,
+        "supported_events": 68,
+        "tn": 23,
+        "tp": 37,
+        "unsupported_events": 68
+      },
+      "false_positive_rate": 0.0,
+      "precision": 1.0,
+      "recall": 0.822222
+    },
+    "coverage": {
+      "available_agents": [
+        "support_agent",
+        "transaction_agent"
+      ],
+      "coverage_status": "partial_coverage",
+      "partial_coverage": true,
+      "supported_event_count": 68,
+      "unavailable_agents": [
+        "device_agent",
+        "login_agent"
+      ],
+      "unevaluable_scenarios": [],
+      "unsupported_event_count": 68
+    },
+    "memory_metrics": {
+      "average_records_retrieved": null,
+      "cross_account_consumed_by_agent_count": 0,
+      "cross_account_retrieval_count": 0,
+      "queries_with_records": 0,
+      "query_execution_success_rate": null,
+      "retrieval_success_rate": null,
+      "retrievals_with_usable_context": 0,
+      "successful_queries": 0,
+      "total_retrieval_queries": 0
+    },
+    "mode": "no_memory",
+    "monitoring_only_signal_count": 19,
+    "run_id": "run_no_memory_a685064555",
+    "scenario_metrics": {
+      "attack_detection_rate": 0.933333,
+      "detected_attack_scenarios": 14,
+      "detection_latency_seconds_mean": 360.0,
+      "detection_latency_seconds_median": 480.0,
+      "earliest_detection_seconds": 0.0,
+      "early_detection_samples": 12,
+      "early_detection_steps_mean": 2.3333,
+      "early_detection_steps_median": 1.5,
+      "evaluable_attack_scenarios": 15,
+      "latest_detection_seconds": 720.0,
+      "pre_takeover_detected_scenarios": 12,
+      "pre_takeover_detection_rate": 0.923077,
+      "processing_latency_status": "unavailable_event_timestamps_only",
+      "takeover_evaluable_scenarios": 13,
+      "total_attack_scenarios": 15,
+      "unevaluable_attack_scenarios": 0,
+      "unevaluable_takeover_scenarios": 2
+    }
+  },
+  "report_id": "eval_e1ad4f86_exp_56e533d448",
+  "shared_memory_evaluation": {
+    "actionable_signal_count": 87,
+    "classification": {
+      "confusion_matrix": {
+        "evaluated_targets": 68,
+        "excluded_targets": 68,
+        "exclusion_reasons": {
+          "unsupported_agent_missing": 68
+        },
+        "fn": 5,
+        "fp": 0,
+        "supported_events": 68,
+        "tn": 23,
+        "tp": 40,
+        "unsupported_events": 68
+      },
+      "false_positive_rate": 0.0,
+      "precision": 1.0,
+      "recall": 0.888889
+    },
+    "coverage": {
+      "available_agents": [
+        "support_agent",
+        "transaction_agent"
+      ],
+      "coverage_status": "partial_coverage",
+      "partial_coverage": true,
+      "supported_event_count": 68,
+      "unavailable_agents": [
+        "device_agent",
+        "login_agent"
+      ],
+      "unevaluable_scenarios": [],
+      "unsupported_event_count": 68
+    },
+    "memory_metrics": {
+      "average_records_retrieved": 2.088235,
+      "cross_account_consumed_by_agent_count": 0,
+      "cross_account_retrieval_count": 41,
+      "queries_with_records": 34,
+      "query_execution_success_rate": 1.0,
+      "retrieval_success_rate": 0.5,
+      "retrievals_with_usable_context": 30,
+      "successful_queries": 68,
+      "total_retrieval_queries": 68
+    },
+    "mode": "shared_memory",
+    "monitoring_only_signal_count": 19,
+    "run_id": "run_shared_memory_283529a3ce",
+    "scenario_metrics": {
+      "attack_detection_rate": 0.933333,
+      "detected_attack_scenarios": 14,
+      "detection_latency_seconds_mean": 360.0,
+      "detection_latency_seconds_median": 480.0,
+      "earliest_detection_seconds": 0.0,
+      "early_detection_samples": 12,
+      "early_detection_steps_mean": 2.3333,
+      "early_detection_steps_median": 1.5,
+      "evaluable_attack_scenarios": 15,
+      "latest_detection_seconds": 720.0,
+      "pre_takeover_detected_scenarios": 12,
+      "pre_takeover_detection_rate": 0.923077,
+      "processing_latency_status": "unavailable_event_timestamps_only",
+      "takeover_evaluable_scenarios": 13,
+      "total_attack_scenarios": 15,
+      "unevaluable_attack_scenarios": 0,
+      "unevaluable_takeover_scenarios": 2
+    }
+  }
+}
